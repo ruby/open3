@@ -1360,6 +1360,7 @@ module Open3
       if String === cmd
         cmd = [cmd]
       else
+        cmd = cmd.dup
         cmd_opts.update cmd.pop if Hash === cmd.last
       end
       if i == 0
