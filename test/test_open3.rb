@@ -2,6 +2,7 @@
 
 require 'test/unit'
 require 'open3'
+require 'tmpdir'
 
 class TestOpen3 < Test::Unit::TestCase
   RUBY = EnvUtil.rubybin
@@ -324,6 +325,20 @@ class TestOpen3 < Test::Unit::TestCase
       ts.each {|t|
         assert(t.value.success?)
       }
+    }
+  end
+
+  def test_pipeline_r_reused_command_keeps_options
+    Dir.mktmpdir {|dir|
+      cmd = [RUBY, '-e', 'print File.realpath(Dir.pwd)', {chdir: dir}]
+      original = cmd.dup
+      2.times {
+        Open3.pipeline_r(cmd) {|o, ts|
+          assert_equal(File.realpath(dir), o.read)
+          assert(ts[0].value.success?)
+        }
+      }
+      assert_equal(original, cmd)
     }
   end
 
